@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Opción 1 - Cotización simple</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#ffffff; --line:#d9e0ea; --text:#17212b; --muted:#5b6877; --brand:#145da0; }
+    * { box-sizing:border-box; font-family:Arial,Helvetica,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+    h1,h2,h3,p { margin:0 0 12px; }
+    .muted { color:var(--muted); }
+    .placeholder { padding:14px; border:1px dashed var(--line); border-radius:10px; color:var(--muted); margin-top:10px; }
+    label { display:block; font-size:14px; font-weight:bold; margin:12px 0 6px; }
+    input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; }
+    button { border:none; background:var(--brand); color:#fff; padding:12px 16px; border-radius:10px; cursor:pointer; font-weight:bold; }
+    button:last-child { background:#1c7c54; }
+    .quote { border:1px solid var(--line); border-radius:12px; padding:18px; background:#fff; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1.4;
+    }
+    .topbar-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      flex: 1;
+    }
+    .topbar-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-start;
+      flex: 0.9;
+      text-align: right;
+    }
+    .quote-meta {
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .logo-main {
+      max-height: 50px;
+      width: auto;
+      display: block;
+    }
+    .logo-secondary {
+      max-height: 32px;
+      width: auto;
+      display: block;
+    }
+    .small-logo {
+      max-height: 38px;
+    }
+    .address .small {
+      margin-bottom: 3px;
+      line-height: 1.2;
+      font-size: 10px;
+      font-weight: bold;
+    }    
+    .quote-box {
+      border: 3px solid #ccc;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: inline-block;
+      background: #fff;
+      text-align: center;
+      font-size: 12px;
+    }
+    .client-info {
+      border: 3px solid #ccc;
+      border-radius: 12px;
+      margin-bottom: 14px;  
+      padding: 12px 16px;
+      font-size: 12px;    
+    }
+    .product-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #fafbfd;      
+    }
+
+    .product-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .btn-remove {
+      background: #b42318;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .quote-extra-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-top: 12px;
+      gap: 20px;
+    }
+
+    .quote-extra-left {
+      text-align: left;
+    }
+
+    .quote-extra-right {
+      text-align: right;
+    }
+    table { width:100%; border-collapse:collapse; margin-top:14px; }
+    th, td { border:1px solid var(--line); padding:8px; font-size:14px; text-align:left; }
+    th { background:#eef4fb; }
+    .totals { margin-top:14px; display:flex; justify-content:flex-end; }
+    .totalsBox { width:260px; }
+    .totalsBox div { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--line); }
+    .note { margin-top:14px; padding-top:10px; border-top:1px dashed var(--line); }
+    @media print { body { background:#fff; } .wrap > h1, .wrap > p, #formArea, .card:first-child { display:none !important; } .grid { display:block; } .card { border:none; padding:0; } }
+    @media (max-width: 900px) {
+      .topbar {
+        flex-direction: column;
+      }
+      .topbar-left,
+      .topbar-center,
+      .topbar-right {
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .topbar-center {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Plantilla de cotización adaptada a los datos reales</h1>
+    <p class="muted">Ya la dejé basada en la cotización real del PDF. Para que los logos salgan iguales al original, sí conviene que me los envíes recortados en PNG o JPG.</p>
+    <div class="grid">
+      <section class="card">
+        <h2>Datos editables</h2>
+        <div id="formArea">
+          <label>Número de cotización</label>
+          <input id="cotizacion" value="001000636-00" />
+          <label>Fecha</label>
+          <input id="fecha" value="09/06/2026" />
+          <label>Cliente</label>
+          <input id="cliente" value="PACIFICO EDITORES S.A.C." />
+          <label>RUC cliente</label>
+          <input id="ruc" value="20519049822" />
+          <label>Dirección cliente</label>
+          <input id="direccion" value="JR. CASTROVIRREYNA NRO. 224 INT. 1PSO URB. AZCONA BREÑA-LIMA" />
+          <div id="productosContainer"></div>
+          <div style="margin-top:12px;">
+            <button type="button" id="agregarProducto">+ Agregar producto</button>
+          </div>
+          <label>Forma de pago</label>
+          <input id="pago" value="TRANSFERENCIA BANCARIA" />
+          <label>Plazo / lugar de entrega</label>
+          <input id="entrega" value="Lugar de entrega: BREÑA" />
+          <label>Atendido por</label>
+          <input id="atendido" value="VICTOR ADRIAN" />
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+            <button id="actualizar">Actualizar vista previa</button>
+            <button id="imprimir">Guardar / Imprimir PDF</button>
+          </div>
+          <p class="muted" style="margin-top:12px;">Los datos ya están precargados con la información real del PDF y se pueden cambiar si mañana haces otra cotización.</p>
+        </div>
+      </section>
+      <section class="card">        
+        <div id="previewArea"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+  const previewArea = document.getElementById('previewArea');
+  const productosContainer = document.getElementById('productosContainer');
+
+  const fields = {
+    cotizacion: document.getElementById('cotizacion'),
+    fecha: document.getElementById('fecha'),
+    cliente: document.getElementById('cliente'),
+    ruc: document.getElementById('ruc'),
+    direccion: document.getElementById('direccion'),
+    pago: document.getElementById('pago'),
+    entrega: document.getElementById('entrega'),
+    atendido: document.getElementById('atendido')
+  };
+
+  let productos = [
+    {
+      producto: 'ACEITE GPN HYDRAULIC HLP-46 20L',
+      detalle: 'MINERAL ARBURG, BATTENFELD, DIN 51524 PARTE 2 HLP',
+      codigo: '253420725',
+      cantidad: 1,
+      precio: 250.00
+    }
+  ];
+
+  function money(value) {
+    return 'S/ ' + Number(value).toFixed(2);
+  }
+
+  function renderProductosForm() {
+    productosContainer.innerHTML = productos.map((p, index) => `
+      <div class="product-item">
+        <div class="product-head">
+          <strong>Producto ${index + 1}</strong>
+          ${productos.length > 1 ? `<button type="button" class="btn-remove" data-remove="${index}">Eliminar</button>` : ''}
+        </div>
+
+        <label>Producto</label>
+        <input type="text" data-index="${index}" data-field="producto" value="${p.producto}" />
+
+        <label>Detalle técnico</label>
+        <input type="text" data-index="${index}" data-field="detalle" value="${p.detalle}" />
+
+        <label>Código</label>
+        <input type="text" data-index="${index}" data-field="codigo" value="${p.codigo}" />
+
+        <label>Cantidad</label>
+        <input type="number" data-index="${index}" data-field="cantidad" value="${p.cantidad}" min="1" step="0.01" />
+
+        <label>Precio unitario</label>
+        <input type="number" data-index="${index}" data-field="precio" value="${p.precio}" min="0" step="0.01" />
+      </div>
+    `).join('');
+
+    productosContainer.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', e => {
+        const index = Number(e.target.dataset.index);
+        const field = e.target.dataset.field;
+        const value = e.target.type === 'number'
+          ? Number(e.target.value || 0)
+          : e.target.value;
+
+        productos[index][field] = value;
+        renderPreview();
+      });
+    });
+
+    productosContainer.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const index = Number(e.target.dataset.remove);
+        productos.splice(index, 1);
+        renderProductosForm();
+        renderPreview();
+      });
+    });
+  }
+
+  function renderPreview() {
+    const fecha = fields.fecha.value || '09/06/2026';
+
+    const filas = productos.map((p, index) => {
+      const cantidad = Number(p.cantidad || 0);
+      const precio = Number(p.precio || 0);
+      const valor = cantidad * precio;
+
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${p.codigo}</td>
+          <td>${p.producto}<br><span class="small">${p.detalle}</span></td>
+          <td>${cantidad.toFixed(2)}</td>
+          <td>${money(precio)}</td>
+          <td>${money(valor)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const total = productos.reduce((acc, p) => {
+      return acc + (Number(p.cantidad || 0) * Number(p.precio || 0));
+    }, 0);
+
+    const subtotal = total / 1.18;
+    const igv = total - subtotal;
+
+    previewArea.innerHTML = `
+      <div class="quote">
+        <div class="topbar">
+          <div class="topbar-left">
+            <img src="logos/prestec.png" alt="Prestec" class="logo-main" />
+            <div class="address">
+              <div class="small">CAL. ELEAZAR BLANCO 319 URB. COLMENARES - PUEBLO LIBRE</div>
+              <div class="small">WhatsApp: 905464444</div>
+              <div class="small">Email: lubricantesprestec@gmail.com | Web: www.prestec.pe</div>
+            </div>
+          </div>
+
+          <div class="topbar-center">
+            <img src="logos/gazpromneft.png" alt="Gazpromneft" class="logo-secondary" />
+            <img src="logos/g-energy.png" alt="G-Energy" class="logo-secondary small-logo" />
+            <img src="logos/logo_sin_nombre.png" alt="logo_sin_nombre" class="logo-secondary small-logo" />
+          </div>
+
+          <div class="topbar-right">
+            <div class="quote-meta quote-box">
+              <strong>R.U.C. ${fields.ruc.value}</strong><br>
+              <strong>COTIZACIÓN</strong><br>
+              <strong>Nº:</strong> ${fields.cotizacion.value}              
+            </div>
+          </div>
+        </div>
+
+        <div class="client-info">
+          <p><strong>Cliente:</strong> ${fields.cliente.value}</p>
+          <p><strong>Dirección:</strong> ${fields.direccion.value}</p>
+          <p><strong>R.U.C.:</strong> ${fields.ruc.value}</p>
+          <p><strong>Fecha:</strong> ${fields.fecha.value}</p>
+        </div>
+
+        <div class="quote-extra-row">
+          <div class="quote-extra-left">
+            <strong>Cotizamos por lo siguiente :</strong>
+          </div>
+          <div class="quote-extra-right">
+            <strong>MONEDA :</strong> NUEVOS SOLES
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Código</th>
+              <th>Descripción</th>
+              <th>Cant.</th>
+              <th>P. Unit.</th>
+              <th>Valor</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filas}
+          </tbody>
+        </table>
+
+        <div class="totals">
+          <div class="totalsBox">
+            <div><span>Sub-total</span><strong>${money(subtotal)}</strong></div>
+            <div><span>I.G.V. 18%</span><strong>${money(igv)}</strong></div>
+            <div><span>Total</span><strong>${money(total)}</strong></div>
+          </div>
+        </div>
+
+        <div class="note">
+          <p><strong>Forma de pago:</strong> ${fields.pago.value}</p>
+          <p><strong>Entrega:</strong> ${fields.entrega.value}</p>
+          <p><strong>Atendido por:</strong> ${fields.atendido.value}</p>
+          <p><strong>Cta. Cte. BCP Soles:</strong> 191 2439571030 | <strong>CCI:</strong> 00219100243957103054</p>
+          <p><strong>Cta. Cte. BCP Dólares:</strong> 191 2417914182 | <strong>CCI:</strong> 00219100241791418255</p>
+          <p><strong>Cta. Cte. BBVA Soles:</strong> 0011 0101 02 00175734 | <strong>CCI:</strong> 011-101-000200175734-39</p>
+          <p><strong>Cta. Cte. BBVA Dólares:</strong> 0011 0101 02 00137204 | <strong>CCI:</strong> 011-101-000200137204-30</p>
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('agregarProducto').addEventListener('click', () => {
+    productos.push({
+      producto: '',
+      detalle: '',
+      codigo: '',
+      cantidad: 1,
+      precio: 0
+    });
+    renderProductosForm();
+    renderPreview();
+  });
+
+  document.getElementById('actualizar').addEventListener('click', renderPreview);
+  document.getElementById('imprimir').addEventListener('click', () => window.print());
+
+  Object.values(fields).forEach(el => el.addEventListener('input', renderPreview));
+
+  renderProductosForm();
+  renderPreview();
+</script>
+</body>
+</html>
