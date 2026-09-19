@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAQUINFOR S.A.C. — Generador de Cotizaciones</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#eceff3;color:#1f2937}
+.toolbar{background:#1e3a5f;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.toolbar h1{font-size:16px;font-weight:600}
+.btn-print{background:#16a34a;color:#fff;border:none;padding:9px 22px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-print:hover{background:#15803d}
+.wrap{display:flex;gap:20px;padding:20px;align-items:flex-start;max-width:1500px;margin:0 auto}
+.panel{background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:22px}
+#form-panel{width:430px;flex:none}
+#form-panel h2{font-size:15px;color:#1e3a5f;border-bottom:2px solid #1e3a5f;padding-bottom:6px;margin:18px 0 12px}
+#form-panel h2:first-child{margin-top:0}
+label{display:block;font-size:12px;font-weight:600;color:#4b5563;margin-top:10px}
+input,textarea,select{width:100%;padding:7px 9px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;margin-top:3px;font-family:inherit}
+input:focus,textarea:focus{outline:2px solid #93c5fd;border-color:#3b82f6}
+.row2{display:flex;gap:10px}
+.row2>div{flex:1}
+.item-row{border:1px solid #e2e8f0;border-radius:6px;padding:10px;margin-top:10px;background:#f8fafc;position:relative}
+.item-row .del{position:absolute;top:6px;right:8px;background:none;border:none;color:#dc2626;font-size:16px;cursor:pointer;line-height:1}
+.btn-add{margin-top:10px;width:100%;background:#eff6ff;color:#1d4ed8;border:1px dashed #3b82f6;padding:8px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-add:hover{background:#dbeafe}
+.totals-box{margin-top:14px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:10px 14px;font-size:13px}
+.totals-box div{display:flex;justify-content:space-between;padding:2px 0}
+.totals-box .grand{font-weight:700;font-size:15px;border-top:1px solid #7dd3fc;margin-top:4px;padding-top:6px;color:#0c4a6e}
+/* ---- Preview sheet ---- */
+#preview-panel{flex:1;display:flex;justify-content:center}
+.sheet{background:#fff;width:794px;min-height:1122px;padding:56px 64px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:13px;line-height:1.55;color:#111}
+.pv-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px double #1e3a5f;padding-bottom:14px}
+.pv-logo{width:250px;flex:none}
+.pv-logo img{width:100%;display:block}
+.pv-logo p{font-size:11px;color:#374151;margin-top:3px}
+.pv-company{flex:1;margin-left:16px}
+.pv-company .name{font-size:20px;font-weight:800;color:#1e3a5f;letter-spacing:.5px}
+.pv-company .tag{font-size:12px;font-weight:600;color:#b45309;letter-spacing:2px}
+.pv-company p{font-size:11px;color:#374151}
+.pv-meta{display:flex;justify-content:space-between;margin:16px 0;font-size:13px;line-height:1.65}
+.pv-meta .right{text-align:right}
+.pv-meta .qn{font-weight:800;font-size:14px}
+.pv-body p{margin:6px 0}
+.pv-cot{margin:16px 0;text-align:center}
+.pv-cot b{font-size:15px;text-decoration:underline}
+table.items{width:100%;border-collapse:collapse;margin:14px 0}
+table.items th{background:#1e3a5f;color:#fff;font-size:11px;padding:7px 8px;border:1px solid #1e3a5f}
+table.items td{border:1px solid #94a3b8;padding:7px 8px;font-size:12.5px}
+table.items td.c{text-align:center}
+table.items td.r{text-align:right;white-space:nowrap}
+table.tot{margin-left:auto;border-collapse:collapse;font-size:13px}
+table.tot td{padding:4px 10px}
+table.tot .lbl{text-align:right;font-weight:600}
+table.tot .val{text-align:right;border-bottom:1px solid #94a3b8;min-width:110px}
+table.tot tr.g td{font-weight:800;background:#e0f2fe;border-top:2px solid #1e3a5f}
+.pv-terms{margin-top:14px;font-size:12.5px}
+.pv-sign{margin-top:70px;text-align:center}
+.pv-sign .line{width:220px;border-top:1px solid #111;margin:0 auto 6px}
+.pv-sign img{width:140px;margin-bottom:3px}
+@media(max-width:1180px){.wrap{flex-direction:column}#form-panel{width:100%}#preview-panel{width:100%;overflow-x:auto}}
+@media print{
+  body{background:#fff}
+  .toolbar,#form-panel{display:none}
+  .wrap{padding:0;display:block}
+  #preview-panel{display:block}
+  .sheet{width:100%;box-shadow:none;padding:0;min-height:auto}
+  @page{size:A4;margin:20mm 18mm}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>MAQUINFOR S.A.C. — Generador de Cotizaciones</h1>
+  <button class="btn-print" onclick="window.print()">&#128438; Imprimir / Guardar PDF</button>
+</div>
+<div class="wrap">
+  <!-- ===== FORM ===== -->
+  <div class="panel" id="form-panel">
+    <form id="cotizacion-form" onsubmit="return false">
+      <h2>Datos de la cotización</h2>
+      <div class="row2">
+        <div><label for="numero">Cotización N°</label><input id="numero" data-pdf="numero" value="2026-0008" placeholder="2026-0008"></div>
+        <div><label for="fecha_emision">Fecha de emisión</label><input id="fecha_emision" data-pdf="fecha_emision" type="date" value="2026-05-23"></div>
+      </div>
+      <label for="fecha_vcto">Fecha de vencimiento</label>
+      <input id="fecha_vcto" data-pdf="fecha_vcto" type="date" value="2026-05-31">
+
+      <h2>Datos del cliente</h2>
+      <label for="cliente_nombre">Señores (razón social)</label>
+      <input id="cliente_nombre" data-pdf="cliente_nombre" value="ASOCIACION FONDO DE INVESTIGADORES Y EDITORES - AFINED">
+      <label for="cliente_direccion">Dirección</label>
+      <input id="cliente_direccion" data-pdf="cliente_direccion" value="Av. Alfonso Ugarte Nro. 1426">
+      <label for="cliente_ciudad">Ciudad / Distrito</label>
+      <input id="cliente_ciudad" data-pdf="cliente_ciudad" value="Lima - Lima - Breña">
+      <label for="atencion">Atención (Sr./Sra.)</label>
+      <input id="atencion" data-pdf="atencion" value="Sr. Luis Miguel Rojas.">
+
+      <h2>Ítems</h2>
+      <div id="items-container"></div>
+      <button type="button" class="btn-add" id="add-item">+ Agregar ítem</button>
+      <div class="totals-box">
+        <div><span>Sub Total</span><span id="t-sub">$0.00</span></div>
+        <div><span>IGV 18%</span><span id="t-igv">$0.00</span></div>
+        <div class="grand"><span>TOTAL</span><span id="t-total">$0.00</span></div>
+      </div>
+
+      <h2>Condiciones</h2>
+      <label for="nota">Nota</label>
+      <input id="nota" data-pdf="nota" value="* El envase es retornable.">
+      <label for="entrega">Tiempo de entrega</label>
+      <input id="entrega" data-pdf="entrega" value="Previa coordinación.">
+      <label for="pago">Forma de pago</label>
+      <input id="pago" data-pdf="pago" value="Las usuales.">
+    </form>
+  </div>
+
+  <!-- ===== PREVIEW ===== -->
+  <div id="preview-panel">
+    <div class="sheet" id="sheet">
+      <div class="pv-head">
+        <div class="pv-logo"><img src="https://storage.googleapis.com/dall-e-images/6MUG8t7Junfs2nVAR2hx2HKQiQ82%2F90f767e6-1cf5-4274-81e3-6aaaf9c9209d.png" alt="MAQUINFOR S.A.C. - Insumos Gráficos">
+          <p>Jr. Manuel Prudan Nro. 140 Dpto. 3 Urb. Mirones Bajo</p>
+          <p>Lima - Lima - Lima</p>
+          <p>Cel: 943-762-770 / 998-261-896</p>
+          <p>Email: lmillones@maquinforperu.com</p>
+        </div>
+      </div>
+      <div class="pv-meta">
+        <div id="p-fecha"></div>
+        <div class="right">
+          <div>COTIZACIÓN N°: <span class="qn" id="p-numero"></span></div>
+          <div>Fecha de Vcto.: <span id="p-vcto"></span></div>
+        </div>
+      </div>
+      <div class="pv-body">
+        <p><b>Señores:</b><br><span id="p-cliente"></span><br><span id="p-direccion"></span><br><span id="p-ciudad"></span><br><b>Presente.</b></p>
+        <p id="p-atencion" style="margin-top:10px"></p>
+        <p>Estimado Sr.</p>
+        <p>En atención a su solicitud, me permito enviarle la cotización correspondiente al producto de su interés.</p>
+      </div>
+      <table class="items">
+        <thead><tr>
+          <th style="width:60px">CANT.</th>
+          <th style="width:90px">UND. DE MEDIDA</th>
+          <th>DESCRIPCIÓN</th>
+          <th style="width:110px">PRECIO UNITARIO</th>
+          <th style="width:100px">VALOR VENTA</th>
+        </tr></thead>
+        <tbody id="p-items"></tbody>
+      </table>
+      <table class="tot">
+        <tr><td class="lbl">Sub Total</td><td class="val" id="p-sub"></td></tr>
+        <tr><td class="lbl">IGV 18%</td><td class="val" id="p-igv"></td></tr>
+        <tr class="g"><td class="lbl">TOTAL</td><td class="val" id="p-total"></td></tr>
+      </table>
+      <div class="pv-terms">
+        <p><b>Nota:</b> <span id="p-nota"></span></p>
+        <p><b>Tiempo de entrega:</b> <span id="p-entrega"></span></p>
+        <p><b>Forma de pago:</b> <span id="p-pago"></span></p>
+      </div>
+      <p style="margin-top:14px">Esperando que la presente sea de su aceptación, me pongo a sus órdenes para cualquier duda o aclaración al respecto. Quedamos en la espera de su amable respuesta.</p>
+      <p style="margin-top:10px">Atentamente,</p>
+      <div class="pv-sign"><img src="https://storage.googleapis.com/dall-e-images/6MUG8t7Junfs2nVAR2hx2HKQiQ82%2F92953346-b2b2-412f-9cd2-e6d368a5a6ea.png" alt="Firma"><div class="line"></div><b>Victor Adrian</b><br>Maquinfor S.A.C.</div>
+    </div>
+  </div>
+</div>
+<script>
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt2=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt4=n=>'$'+Number(n||0).toFixed(4);
+
+function fechaLarga(iso){ // 2026-05-23 -> Lima, 23 de Mayo 2026
+  if(!iso)return'';
+  const[y,m,d]=iso.split('-').map(Number);
+  return`Lima, ${d} de ${MESES[m-1]} ${y}`;
+}
+function fechaCorta(iso){ // 2026-05-31 -> 31/05/2026
+  if(!iso)return'';
+  const[y,m,d]=iso.split('-');
+  return`${d}/${m}/${y}`;
+}
+const $=id=>document.getElementById(id);
+
+/* ---- Dynamic items ---- */
+let itemSeq=0;
+function addItem(data){
+  data=data||{cant:'',unidad:'Kg.',descripcion:'',precio:''};
+  const div=document.createElement('div');
+  div.className='item-row';
+  div.dataset.idx=itemSeq++;
+  div.innerHTML=
+    '<button type="button" class="del" title="Eliminar">&times;</button>'+
+    '<div class="row2">'+
+      '<div><label>Cant.</label><input class="it-cant" type="number" min="0" step="any" value="'+esc(data.cant)+'"></div>'+
+      '<div><label>Und.</label><input class="it-unidad" value="'+esc(data.unidad)+'"></div>'+
+      '<div style="flex:1.4"><label>Precio unit. (USD)</label><input class="it-precio" type="number" min="0" step="0.0001" value="'+esc(data.precio)+'"></div>'+
+    '</div>'+
+    '<label>Descripción</label><input class="it-desc" value="'+esc(data.descripcion)+'">';
+  div.querySelector('.del').onclick=()=>{div.remove();render();};
+  $('items-container').appendChild(div);
+}
+
+function getItems(){
+  return[...document.querySelectorAll('.item-row')].map(r=>({
+    cant:parseFloat(r.querySelector('.it-cant').value)||0,
+    unidad:r.querySelector('.it-unidad').value.trim(),
+    descripcion:r.querySelector('.it-desc').value.trim(),
+    precio:parseFloat(r.querySelector('.it-precio').value)||0
+  }));
+}
+
+/* ---- Render: form -> preview ---- */
+function render(){
+  $('p-numero').textContent=$('numero').value.trim();
+  $('p-fecha').textContent=fechaLarga($('fecha_emision').value);
+  $('p-vcto').textContent=fechaCorta($('fecha_vcto').value);
+  $('p-cliente').textContent=$('cliente_nombre').value.trim().toUpperCase();
+  $('p-direccion').textContent=$('cliente_direccion').value.trim();
+  $('p-ciudad').textContent=$('cliente_ciudad').value.trim();
+  $('p-atencion').textContent=$('atencion').value.trim();
+  $('p-nota').textContent=$('nota').value.trim();
+  $('p-entrega').textContent=$('entrega').value.trim();
+  $('p-pago').textContent=$('pago').value.trim();
+
+  const items=getItems();
+  let subtotal=0;
+  $('p-items').innerHTML=items.map(it=>{
+    const valor=Math.round(it.cant*it.precio*100)/100;
+    subtotal+=valor;
+    return'<tr><td class="c">'+it.cant+'</td><td class="c">'+esc(it.unidad)+'</td><td>'+esc(it.descripcion)+'</td><td class="r">'+fmt4(it.precio)+'</td><td class="r">'+fmt2(valor)+'</td></tr>';
+  }).join('');
+  subtotal=Math.round(subtotal*100)/100;
+  const igv=Math.round(subtotal*0.18*100)/100;
+  const total=Math.round((subtotal+igv)*100)/100;
+  const s=fmt2(subtotal),g=fmt2(igv),t=fmt2(total);
+  $('p-sub').textContent=s; $('p-igv').textContent=g; $('p-total').textContent=t;
+  $('t-sub').textContent=s; $('t-igv').textContent=g; $('t-total').textContent=t;
+}
+
+/* ---- Wire up ---- */
+$('cotizacion-form').addEventListener('input',render);
+$('add-item').onclick=()=>{addItem();render();};
+
+/* Preload the sample quotation from the PDF */
+addItem({cant:160,unidad:'Kg.',descripcion:'*Ipa - Alcohol Isopropilico 99.9% - Mohes',precio:2.2246});
+render();
+</script>
+</body>
+</html>
