@@ -178,8 +178,12 @@
           <input id="cliente" value="PACIFICO EDITORES S.A.C." />
           <label>RUC cliente</label>
           <input id="ruc" value="20519049822" />
+          <label>Condiciones de pago</label>
+          <input id="condiciones" value="" placeholder="Ej.: Contado / Crédito 30 días" />
           <label>Dirección cliente</label>
           <input id="direccion" value="JR. CASTROVIRREYNA NRO. 224 INT. 1PSO URB. AZCONA BREÑA-LIMA" />
+          <label>Dirección de entrega</label>
+          <input id="direccionEntrega" value="" placeholder="Si se deja vacío, no aparece en la cotización" />
           <label>Moneda</label>
           <select id="moneda">
             <option value="PEN" selected>Soles (S/)</option>
@@ -191,8 +195,6 @@
           </div>
           <label>Forma de pago</label>
           <input id="pago" value="TRANSFERENCIA BANCARIA" />
-          <label>Plazo / lugar de entrega</label>
-          <input id="entrega" value="Lugar de entrega: BREÑA" />
           <label>Atendido por</label>
           <input id="atendido" value="VICTOR ADRIAN" />
           <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
@@ -218,8 +220,9 @@
     cliente: document.getElementById('cliente'),
     ruc: document.getElementById('ruc'),
     direccion: document.getElementById('direccion'),
+    direccionEntrega: document.getElementById('direccionEntrega'),
+    condiciones: document.getElementById('condiciones'),
     pago: document.getElementById('pago'),
-    entrega: document.getElementById('entrega'),
     atendido: document.getElementById('atendido'),
     moneda: document.getElementById('moneda')
   };
@@ -352,8 +355,10 @@
         <div class="client-info">
           <p><strong>Cliente:</strong> ${fields.cliente.value}</p>
           <p><strong>Dirección:</strong> ${fields.direccion.value}</p>
+          ${fields.direccionEntrega.value ? `<p><strong>Dirección de entrega:</strong> ${fields.direccionEntrega.value}</p>` : ''}
           <p><strong>R.U.C.:</strong> ${fields.ruc.value}</p>
           <p><strong>Fecha:</strong> ${fields.fecha.value}</p>
+          ${fields.condiciones.value ? `<p><strong>Condiciones de pago:</strong> ${fields.condiciones.value}</p>` : ''}
         </div>
 
         <div class="quote-extra-row">
@@ -391,7 +396,6 @@
 
         <div class="note">
           <p><strong>Forma de pago:</strong> ${fields.pago.value}</p>
-          <p><strong>Entrega:</strong> ${fields.entrega.value}</p>
           <p><strong>Atendido por:</strong> ${fields.atendido.value}</p>
           <p><strong>Cta. Cte. BCP Soles:</strong> 191 2439571030 | <strong>CCI:</strong> 00219100243957103054</p>
           <p><strong>Cta. Cte. BCP Dólares:</strong> 191 2417914182 | <strong>CCI:</strong> 00219100241791418255</p>
