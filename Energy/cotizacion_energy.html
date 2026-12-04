@@ -23,7 +23,7 @@
     .muted { color:var(--muted); }
     .placeholder { padding:14px; border:1px dashed var(--line); border-radius:10px; color:var(--muted); margin-top:10px; }
     label { display:block; font-size:14px; font-weight:bold; margin:12px 0 6px; }
-    input { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; }
+    input, select { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px; }
     button { border:none; background:var(--brand); color:#fff; padding:12px 16px; border-radius:10px; cursor:pointer; font-weight:bold; }
     button:last-child { background:#1c7c54; }
     .quote { border:1px solid var(--line); border-radius:12px; padding:18px; background:#fff; }
@@ -180,6 +180,11 @@
           <input id="ruc" value="20519049822" />
           <label>Dirección cliente</label>
           <input id="direccion" value="JR. CASTROVIRREYNA NRO. 224 INT. 1PSO URB. AZCONA BREÑA-LIMA" />
+          <label>Moneda</label>
+          <select id="moneda">
+            <option value="PEN" selected>Soles (S/)</option>
+            <option value="USD">Dólares (US$)</option>
+          </select>
           <div id="productosContainer"></div>
           <div style="margin-top:12px;">
             <button type="button" id="agregarProducto">+ Agregar producto</button>
@@ -215,8 +220,18 @@
     direccion: document.getElementById('direccion'),
     pago: document.getElementById('pago'),
     entrega: document.getElementById('entrega'),
-    atendido: document.getElementById('atendido')
+    atendido: document.getElementById('atendido'),
+    moneda: document.getElementById('moneda')
   };
+
+  const MONEDAS = {
+    PEN: { simbolo: 'S/', nombre: 'NUEVOS SOLES' },
+    USD: { simbolo: 'US$', nombre: 'DÓLARES AMERICANOS' }
+  };
+
+  function monedaActual() {
+    return MONEDAS[fields.moneda.value] || MONEDAS.PEN;
+  }
 
   let productos = [
     {
@@ -229,7 +244,7 @@
   ];
 
   function money(value) {
-    return 'S/ ' + Number(value).toFixed(2);
+    return monedaActual().simbolo + ' ' + Number(value).toFixed(2);
   }
 
   function renderProductosForm() {
@@ -346,7 +361,7 @@
             <strong>Cotizamos por lo siguiente :</strong>
           </div>
           <div class="quote-extra-right">
-            <strong>MONEDA :</strong> NUEVOS SOLES
+            <strong>MONEDA :</strong> ${monedaActual().nombre}
           </div>
         </div>
 
